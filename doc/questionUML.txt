@@ -1,2 +1,28 @@
-Ecrire ici votre réponse à la question UML.
+Le premier modèle (Figure 2) propose une composition avec plus de classes et de relations.
+Bien qu'il soit plus flexible, il est aussi plus complexe à comprendre et à mettre en place. Pour un contexte plus professionnel.
+
+Le deuxième modèle (Figure 3) utilise l'héritage pour différencier les types d'événements
+(Event, RepetitiveEvent, FiniteRepetitiveEvent). Il respecte le principe de spécialisation
+et permet de factoriser les attributs communs dans la classe mère. Il est plus structuré
+et plus simple à maintenir. Pour un contexte académique ou des besoins simples.
+
+Avantages du premier modèle :
+- Plus orienté vers une architecture évolutive (nouvelles logiques de répétition, multiples types de terminaisons, exceptions avancées)
+- Sépare mieux les responsabilités
+- Plus extensible
+
+Inconvénients du premier modèle :
+- Modèle plus complexe
+- Plus long à implémenter
+- Certaines vérifications plus difficiles
+
+Avantages du sdeuxième modèle :
+- Plus simple à lire et comprendre 
+- API intuitive
+- Bon choix si les besoins sont simples et figés (un seul type de répétition et une terminaison basique)
+
+Inconvénients du deuxième modèle :
+- Moins flexible si on veut ajouter de nouveaux types de répétitions
+
+
 

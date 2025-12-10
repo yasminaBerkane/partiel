@@ -1,6 +1,8 @@
 package agenda;
 
-import java.time.*;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
 public class Event {
@@ -20,6 +22,8 @@ public class Event {
      */
     private Duration myDuration;
 
+    private Repetition myRepetition;
+
 
     /**
      * Constructs an event
@@ -34,34 +38,59 @@ public class Event {
         this.myDuration = duration;
     }
 
+    public String getTitle() {
+        return myTitle;
+    }
+
+    public LocalDateTime getStart() {
+        return myStart;
+    }
+
+    public LocalDateTime getEnd() {
+        return myStart.plus(myDuration);
+    }
+
+    public Repetition getRepetition() {
+        return myRepetition;
+    }
+
     public void setRepetition(ChronoUnit frequency) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        this.myRepetition = new Repetition(frequency);
     }
 
     public void addException(LocalDate date) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        if (this.myRepetition == null) {
+            throw new IllegalStateException("Ce n'est pas un événement répétitif");
+        }
+        this.myRepetition.addException(date);
     }
 
     public void setTermination(LocalDate terminationInclusive) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        if (this.myRepetition != null) {
+            Termination myTermination = new Termination(myStart.toLocalDate(), myRepetition.getFrequency(), terminationInclusive);
+            this.myRepetition.setTermination(myTermination);
+        }
     }
 
     public void setTermination(long numberOfOccurrences) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        if (this.myRepetition != null) {
+            Termination myTermination = new Termination(myStart.toLocalDate(), myRepetition.getFrequency(), numberOfOccurrences);
+            this.myRepetition.setTermination(myTermination);
+        }
     }
 
-    public int getNumberOfOccurrences() {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+    public long getNumberOfOccurrences() {
+        if (this.myRepetition != null && this.myRepetition.getTermination() != null) {
+            return this.myRepetition.getTermination().numberOfOccurrences();
+        }
+        return 1L;
     }
 
     public LocalDate getTerminationDate() {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        if (myRepetition != null && myRepetition.getTermination() != null) {
+            return myRepetition.getTermination().terminationDateInclusive();
+        }
+        return null;
     }
 
     /**
@@ -71,25 +100,46 @@ public class Event {
      * @return true if the event occurs on that day, false otherwise
      */
     public boolean isInDay(LocalDate aDay) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        LocalDateTime dayStart = aDay.atStartOfDay();
+        LocalDateTime dayEnd = dayStart.plusDays(1);
+
+        // Cas événement simple
+        if (myRepetition == null) {
+            LocalDateTime eventEnd = myStart.plus(myDuration);
+            return myStart.isBefore(dayEnd) && eventEnd.isAfter(dayStart);
+        }
+        if (myRepetition.isException(aDay)) {
+            return false;
+        }
+
+        // Cas événement répétitif
+        LocalDate startDate = myStart.toLocalDate();
+        ChronoUnit f = myRepetition.getFrequency();
+        if (aDay.isBefore(startDate)) return false;
+        long diff = f.between(startDate, aDay);
+        long[] candidates = { diff - 1, diff };
+
+        for (long n : candidates) {
+            if (n < 0) continue;
+            Termination term = myRepetition.getTermination();
+            if (term != null && n >= term.numberOfOccurrences()) {
+                continue;
+            }
+            LocalDate occDate = startDate.plus(n, f);
+            if (term != null && term.terminationDateInclusive() != null &&
+                    occDate.isAfter(term.terminationDateInclusive())) {
+                continue;
+            }
+            if (myRepetition.isException(occDate)) continue;
+            LocalDateTime occStart = LocalDateTime.of(occDate, myStart.toLocalTime());
+            LocalDateTime occEnd = occStart.plus(myDuration);
+            if (occStart.isBefore(dayEnd) && occEnd.isAfter(dayStart)) {
+                return true;
+            }
+        }
+        return false;
     }
    
-    /**
-     * @return the myTitle
-     */
-    public String getTitle() {
-        return myTitle;
-    }
-
-    /**
-     * @return the myStart
-     */
-    public LocalDateTime getStart() {
-        return myStart;
-    }
-
-
     /**
      * @return the myDuration
      */
